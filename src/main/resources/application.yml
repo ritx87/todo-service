@@ -1,0 +1,163 @@
+# =============================================================================
+# Todo Service - Simple Configuration
+# =============================================================================
+spring:
+  application:
+    name: todo-service
+    version: 1.0.0
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+  async:
+    core-size: 8
+    max-size: 15
+    thread-name-prefix: "todo-service-async-"
+
+  # =============================================================================
+  # PostgreSQL Database Configuration
+  # =============================================================================
+  datasource:
+    url: jdbc:postgresql://localhost:5432/security_questions_db
+    username: dbadmin
+    password: Postgres*123#
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+
+  # =============================================================================
+  # JPA Configuration
+  # =============================================================================
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # =============================================================================
+  # Security Configuration
+  # =============================================================================
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8989/realms/todo-realm
+          jwk-set-uri: http://localhost:8989/realms/todo-realm/protocol/openid-connect/certs
+
+# =============================================================================
+# Base Utility Configuration
+# =============================================================================
+base-utility:
+  enabled: true
+
+  logging:
+    enabled: true
+    level: INFO
+    json-format: true
+    correlation-id: true
+
+  audit:
+    enabled: true
+    log-request-body: true
+    log-response-body: true
+    masked-fields:
+      - password
+      - token
+      - authorization
+    max-body-length: 1000
+
+  webclient:
+    connect-timeout: 10s
+    response-timeout: 30s
+    max-retries: 3
+
+  security:
+    enabled: true
+
+  monitoring:
+    enabled: true
+
+  database:
+    auditing:
+      enabled: true
+
+# =============================================================================
+# Server Configuration
+# =============================================================================
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+
+# =============================================================================
+# Actuator Configuration
+# =============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# =============================================================================
+# OpenAPI Configuration
+# =============================================================================
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+# =============================================================================
+# Resilience4j Configuration
+# =============================================================================
+resilience4j:
+  retry:
+    instances:
+      default:
+        max-attempts: 3
+        wait-duration: 1000ms
+  circuitbreaker:
+    instances:
+      default:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+
+# =============================================================================
+# Logging Configuration
+# =============================================================================
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+  level:
+    root: INFO
+    com.ritesh.todo: DEBUG
+    com.base.utility: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+
+# =============================================================================
+# External Services (for WebClient examples)
+# =============================================================================
+external-services:
+  notification-service:
+    base-url: https://jsonplaceholder.typicode.com
+    timeout: 30s
